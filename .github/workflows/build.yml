@@ -1,0 +1,52 @@
+name: Build + Obfuscate
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install LLVM (pour obfuscation)
+        run: choco install llvm -y
+
+      - name: Install vcpkg + deps
+        run: |
+          git clone https://github.com/microsoft/vcpkg C:\vcpkg
+          C:\vcpkg\bootstrap-vcpkg.bat -disableMetrics
+          C:\vcpkg\vcpkg install `
+            curl:x64-windows `
+            openssl:x64-windows `
+            sqlite3:x64-windows `
+            nlohmann-json:x64-windows `
+            --triplet x64-windows
+
+      - name: Configure CMake
+        run: |
+          cmake -B build -S . `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_TOOLCHAIN_FILE=C:\vcpkg\scripts\buildsystems\vcpkg.cmake `
+            -DVCPKG_TARGET_TRIPLET=x64-windows `
+            -DCMAKE_CXX_COMPILER=clang++ `
+            -DCMAKE_CXX_FLAGS="-mllvm -bcf -mllvm -sub -mllvm -fla"
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: UPX pack
+        run: |
+          curl -sLo upx.zip https://github.com/upx/upx/releases/download/v4.2.2/upx-4.2.2-win64.zip
+          Expand-Archive upx.zip -DestinationPath upx_bin
+          upx_bin\upx-4.2.2-win64\upx.exe --best --lzma build\Release\trojan.exe
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: trojan-obf
+          path: build\Release\trojan.exe
+          retention-days: 7
