@@ -8,25 +8,19 @@ on:
 jobs:
   build:
     runs-on: windows-latest
-
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install LLVM (pour obfuscation)
+      - name: Install LLVM
         run: choco install llvm -y
 
-      - name: Install vcpkg + deps
+      - name: vcpkg + deps
         run: |
           git clone https://github.com/microsoft/vcpkg C:\vcpkg
           C:\vcpkg\bootstrap-vcpkg.bat -disableMetrics
-          C:\vcpkg\vcpkg install `
-            curl:x64-windows `
-            openssl:x64-windows `
-            sqlite3:x64-windows `
-            nlohmann-json:x64-windows `
-            --triplet x64-windows
+          C:\vcpkg\vcpkg install curl:x64-windows openssl:x64-windows sqlite3:x64-windows nlohmann-json:x64-windows --triplet x64-windows
 
-      - name: Configure CMake
+      - name: Configure
         run: |
           cmake -B build -S . `
             -DCMAKE_BUILD_TYPE=Release `
@@ -38,13 +32,13 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
 
-      - name: UPX pack
+      - name: UPX
         run: |
           curl -sLo upx.zip https://github.com/upx/upx/releases/download/v4.2.2/upx-4.2.2-win64.zip
           Expand-Archive upx.zip -DestinationPath upx_bin
           upx_bin\upx-4.2.2-win64\upx.exe --best --lzma build\Release\trojan.exe
 
-      - name: Upload artifact
+      - name: Artifact
         uses: actions/upload-artifact@v4
         with:
           name: trojan-obf
