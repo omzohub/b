@@ -1,10 +1,11 @@
+// rat/commands.hpp
 #pragma once
 #include <string>
 
 namespace rat {
 
 struct CommandResult {
-    bool success;
+    bool        success;
     std::string output;
     std::string file_to_send;
 };
