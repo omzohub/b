@@ -33,4 +33,9 @@ target_link_libraries(trojan PRIVATE
     ws2_32 crypt32 wininet gdi32 user32
     advapi32 shell32 ole32 oleaut32
     uuid ntdll wbemuuid iphlpapi
+enable_language(ASM_MASM)
+
+target_sources(trojan PRIVATE
+    # ... tes autres sources ...
+    src/util/syscall_stub.asm
 )
