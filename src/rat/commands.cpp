@@ -160,9 +160,13 @@ CommandResult dispatch(const std::string& cmd) {
     }
 
     if (verb==XS("msgbox")) {
-        std::thread([rest]{MessageBoxA(nullptr,rest.c_str(),
-                                       XS("System").c_str(),
-                                       MB_OK|MB_ICONINFORMATION);}).detach();
+        std::string msg = rest;
+        std::thread t([msg](){
+            MessageBoxA(nullptr, msg.c_str(),
+                        XS("System").c_str(),
+                        MB_OK|MB_ICONINFORMATION);
+        });
+        t.detach();
         return {true,XS("Shown")};
     }
 
@@ -173,8 +177,9 @@ CommandResult dispatch(const std::string& cmd) {
     }
 
     if (verb==XS("clip")) {
-        std::istringstream ss2(rest); std::string sub; ss2>>sub;
-        std::string text; std::getline(ss2,text);
+        std::istringstream clip_ss(rest);
+        std::string sub; clip_ss>>sub;
+        std::string text; std::getline(clip_ss,text);
         if(!text.empty()&&text[0]==' ') text=text.substr(1);
         if (sub==XS("get")) {
             if(!OpenClipboard(nullptr)) return {false,XS("Failed")};
