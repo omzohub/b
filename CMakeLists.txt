@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(trojan LANGUAGES CXX)
+project(trojan LANGUAGES CXX ASM_MASM)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -17,6 +17,7 @@ find_package(OpenSSL REQUIRED)
 find_package(SQLite3 REQUIRED)
 
 file(GLOB_RECURSE SOURCES "src/*.cpp")
+list(APPEND SOURCES "src/util/syscall_stub.asm")
 add_executable(trojan ${SOURCES})
 
 target_include_directories(trojan PRIVATE
@@ -33,9 +34,4 @@ target_link_libraries(trojan PRIVATE
     ws2_32 crypt32 wininet gdi32 user32
     advapi32 shell32 ole32 oleaut32
     uuid ntdll wbemuuid iphlpapi
-enable_language(ASM_MASM)
-
-target_sources(trojan PRIVATE
-    # ... tes autres sources ...
-    src/util/syscall_stub.asm
 )
