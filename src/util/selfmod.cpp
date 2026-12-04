@@ -1,6 +1,7 @@
 #include "selfmod.hpp"
-#include <windows.h>
+#include <cstdint>
 #include <cstdlib>
+#include <windows.h>
 
 void mutate_text_section() {
     srand(static_cast<unsigned>(GetTickCount64()));
